@@ -1,0 +1,1730 @@
+<div class="p-6 bg-gray-100 min-h-screen font-sans text-[15px]">
+  <div *ngIf="!isFormOpen" class="bg-white border border-gray-300 shadow-md rounded-md overflow-hidden">
+    <div class="bg-gray-100 p-1.5 border-b border-gray-300 flex gap-4 items-center">
+      <div class="text-[11px] italic text-gray-500">
+        Status: <span class="text-green-600 font-bold">Active</span> | <span class="text-red-600 font-bold">Deactive</span>
+      </div>
+    </div>
+    <div class="p-4 bg-white border-b border-gray-200">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-3">
+        <div class="space-y-2">
+<!-- Input Field -->
+<div class="flex items-center mb-4">
+  <label class="w-28 font-bold text-red-700 text-[12px]">Org Name</label>
+  
+  <div class="flex-1 flex border border-gray-300 relative rounded-sm bg-white shadow-sm focus-within:ring-1 focus-within:ring-red-400">
+    <!-- Input Field -->
+    <input type="text" 
+           placeholder="Search Company..." 
+           class="w-full p-1.5 outline-none text-[12px] h-[26px]"
+           [(ngModel)]="searchFilters.orgName"
+           (input)="getApiSuggestions('orgname', searchFilters.orgName)"
+           autocomplete="off">
+    
+    <!-- Search Icon -->
+    <span (click)="allOrgSearch('name')" 
+          class="p-1 bg-gray-50 border-l border-gray-200 text-gray-400 cursor-pointer flex items-center justify-center w-9 hover:bg-red-500 hover:text-white transition-all">
+      🔍
+    </span>
+
+    <!-- 3-Char Dropdown Suggestions -->
+    <div *ngIf="filteredOrgNames.length > 0" 
+         class="absolute top-full left-0 z-[100] w-full bg-white border border-gray-300 max-h-48 overflow-y-auto shadow-xl">
+      <div *ngFor="let item of filteredOrgNames"
+           (click)="selectOrg(item)" 
+           class="p-2 hover:bg-red-50 cursor-pointer text-[12px] border-b border-gray-100 last:border-none text-black uppercase">
+        {{ item.orgName }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ORG NAME MODAL (CENTERED) ================= -->
+<div *ngIf="isOrgModalOpen" 
+     class="fixed inset-0 z-[9999] flex items-center justify-center overflow-x-hidden overflow-y-auto outline-none focus:outline-none">
+  
+  <!-- Backdrop -->
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" (click)="isOrgModalOpen = false"></div>
+
+  <!-- Modal Box -->
+  <div class="relative w-[400px] my-6 mx-auto z-[10000]">
+    <div class="border-0 rounded-sm shadow-2xl relative flex flex-col w-full bg-white outline-none focus:outline-none border-t-4 border-red-600 animate-in zoom-in duration-200">
+      
+      <!-- Header -->
+      <div class="flex items-start justify-between p-4 border-b bg-gray-50">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-gray-800">Select Organization</h3>
+        <button class="text-gray-400 hover:text-red-500 text-xl font-bold" (click)="isOrgModalOpen = false">✕</button>
+      </div>
+
+      <!-- Modal Search Bar -->
+      <div class="p-4 bg-white border-b">
+        <input type="text" 
+               class="w-full p-2 border border-gray-300 rounded-sm text-[12px] outline-none focus:border-red-400" 
+               placeholder="Filter from list..."
+               [(ngModel)]="modalOrgSearchText"
+               (input)="filterOrgModal()">
+      </div>
+
+      <!-- Scrollable List -->
+     <div class="p-2 max-h-[300px] overflow-y-auto custom-scrollbar bg-white">
+  <div *ngFor="let org of allOrgFiltered"
+       (click)="selectOrg(org)" 
+       class="w-full px-4 py-3 text-left hover:bg-red-50 cursor-pointer border-b border-gray-50 flex items-center justify-between group transition-all">
+    <span class="text-[12px] font-medium text-gray-700 group-hover:text-red-700 uppercase">{{ org.orgName }}</span>
+    <span class="opacity-0 group-hover:opacity-100 text-red-500 text-[10px] font-bold">SELECT →</span>
+  </div>
+  
+  <div *ngIf="allOrgFiltered.length === 0" class="p-4 text-center text-gray-400 text-[11px] italic">
+    No records found.
+  </div>
+</div>
+
+      <!-- Footer -->
+      <div class="p-2 bg-gray-50 border-t text-center">
+        <p class="text-[9px] text-gray-400 font-black uppercase tracking-tighter">Cavalier Logistics</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="flex items-center mb-4">
+  <label class="w-28 font-bold text-gray-600 text-[12px]">Org ID</label>
+  
+  <div class="flex-1 flex border border-gray-300 relative rounded-sm bg-white shadow-sm focus-within:ring-1 focus-within:ring-red-400">
+    <!-- Input Field (3-Word Search Trigger) -->
+    <input type="text" 
+       [(ngModel)]="searchFilters.orgCode"
+       (input)="getOrgIdSuggestions(searchFilters.orgCode)"
+       (keypress)="onlyNumbers($event)" 
+       placeholder="Type 3 Digit ID ..." 
+       class="w-full p-1.5 outline-none text-[12px] h-[26px]"
+       autocomplete="off"
+       maxlength="10">
+
+    <!-- Search Icon -->
+    <span (click)="onOrgIdIconClick()" 
+          class="p-1 bg-gray-50 border-l border-gray-200 text-gray-400 cursor-pointer flex items-center justify-center w-9 hover:bg-red-500 hover:text-white transition-all">
+      🔍
+    </span>
+
+    <!-- 3-Word Typing Suggestion Dropdown -->
+    <div *ngIf="filteredOrgCodes.length > 0 || (searchFilters.orgCode && searchFilters.orgCode.trim().length >= 3)" 
+     class="absolute top-full left-0 z-[1000] w-full bg-white border border-gray-300 max-h-48 overflow-y-auto shadow-xl">
+  
+  <ng-container *ngIf="filteredOrgCodes.length > 0">
+    <div *ngFor="let item of filteredOrgCodes"
+         (click)="selectOrgIdSuggestion(item)" 
+         class="p-2 hover:bg-red-50 cursor-pointer text-[12px] border-b border-gray-100 last:border-none text-black flex justify-between items-center group">
+      <span class="font-bold text-gray-700 group-hover:text-red-700">ID: {{ item.organizationId || item.id || item.orgId }}</span>
+      <span class="text-[10px] text-gray-400 uppercase italic">{{ item.orgName }}</span>
+    </div>
+  </ng-container>
+
+ 
+</div>
+  </div>
+</div>
+
+<!-- ================= MODAL (CENTERED) ================= -->
+<div *ngIf="isOrgIdModalOpen" 
+     class="fixed inset-0 z-[9999] flex items-center justify-center overflow-x-hidden overflow-y-auto outline-none focus:outline-none">
+  
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" (click)="isOrgIdModalOpen = false"></div>
+
+  <div class="relative w-[400px] my-6 mx-auto z-[10000]">
+    <div class="border-0 rounded-sm shadow-2xl relative flex flex-col w-full bg-white outline-none focus:outline-none border-t-4 border-red-600 animate-in zoom-in duration-200">
+      
+      <div class="flex items-start justify-between p-4 border-b bg-gray-50">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-gray-800">Select Organization ID</h3>
+        <button class="text-gray-400 hover:text-red-500 text-xl font-bold" (click)="isOrgIdModalOpen = false">✕</button>
+      </div>
+
+      <div class="p-4 bg-white border-b">
+        <input type="text" 
+               class="w-full p-2 border border-gray-300 rounded-sm text-[12px] outline-none focus:border-red-400" 
+               placeholder="Filter list..."
+               [(ngModel)]="modalOrgIdSearchText"
+               (input)="filterOrgModal()">
+      </div>
+
+      <div class="p-2 max-h-[300px] overflow-y-auto custom-scrollbar bg-white">
+        <div *ngFor="let org of allOrgFiltered"
+             (click)="selectOrgIdFromModal(org)" 
+             class="w-full px-4 py-3 text-left hover:bg-red-50 cursor-pointer border-b border-gray-50 flex items-center justify-between group">
+          <div class="flex flex-col">
+            <span class="text-[12px] font-bold text-gray-700 group-hover:text-red-700">ID: {{ org.organizationId || org.orgId }}</span>
+            <span class="text-[10px] text-gray-400 uppercase">{{ org.orgName }}</span>
+          </div>
+          <span class="opacity-0 group-hover:opacity-100 text-red-500 text-[10px] font-bold uppercase tracking-tighter">Select →</span>
+        </div>
+      </div>
+
+      <div class="p-2 bg-gray-50 border-t text-center">
+        <p class="text-[9px] text-gray-400 font-black uppercase tracking-tighter">Cavalier Logistics</p>
+      </div>
+    </div>
+  </div>
+</div>
+        <!-- <div class="flex items-center mb-1">
+  <label class="w-28 font-bold text-gray-600">Org Type</label>
+  <select [(ngModel)]="searchFilters.orgType" 
+          class="flex-1 border border-gray-300 p-1 outline-none text-[12px] rounded-sm bg-white">
+    <option value="">(Any Type)</option>
+    <option value="Customer">Customer</option>
+    <option value="Vendor">Vendor</option>
+    <option value="Agent">Agent</option>
+  </select>
+</div> -->
+        </div>
+
+      <div class="space-y-2">
+ <div class="flex items-center">
+  <label class="w-24 font-bold text-gray-600">City</label>
+  <div class="flex-1 flex flex-col relative"> 
+    
+    <div class="flex border border-gray-300">
+      <input type="text" 
+             [(ngModel)]="searchFilters.city"
+             (input)="getApiSuggestions('city', searchFilters.city)"
+             placeholder="Search City..." 
+             class="w-full p-1 outline-none text-[12px]"
+             autocomplete="off">
+
+      <div class="relative inline-block w-[30px]">
+        <span (click)="allCitySearch('city')" 
+              class="p-1 bg-gray-50 border-l border-gray-200 text-gray-400 cursor-pointer flex items-center justify-center h-full">
+          📍
+        </span>
+
+        <ul *ngIf="cityList.length > 0 && activeDropdown === 'city'" 
+            class="absolute z-[999] left-0 mt-1 w-[200px] max-h-60 overflow-y-auto bg-white border border-gray-300 rounded-md shadow-2xl custom-scrollbar">
+          <li *ngFor="let item of cityList" 
+              (click)="selectCity(item)" 
+              class="p-3 text-sm text-gray-700 hover:bg-blue-50 cursor-pointer border-b last:border-none transition-colors">
+            {{ item.cityName }}
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div *ngIf="filteredCities.length > 0" 
+         class="absolute top-full left-0 z-[999] w-full bg-white border border-gray-300 max-h-48 overflow-y-auto shadow-lg text-black">
+      <div *ngFor="let item of filteredCities"
+           (click)="selectCitySuggestion(item)" 
+           class="p-2 hover:bg-blue-50 cursor-pointer text-[12px] border-b border-gray-100 last:border-none">
+        {{ $any(item).city || item }}
+      </div>
+    </div>
+    
+  </div>
+</div>
+<!-- <div class="flex items-center mb-1">
+  <label class="w-24 font-bold text-gray-600">Org Group</label>
+  <select [(ngModel)]="searchFilters.orgGroup" 
+          (change)="onSearch()" 
+          class="flex-1 border border-gray-300 p-1 outline-none text-[12px] rounded-sm bg-white">
+    <option value="">(Any Group)</option>
+    <option value="Local">Local</option>
+    <option value="International">International</option>
+  </select>
+</div> -->
+ <div class="flex items-center mb-1">
+  <label class="w-24 font-bold text-gray-600 text-[12px]">Status</label>
+  <select [(ngModel)]="searchFilters.status" 
+          (change)="onSearch()"
+          class="flex-1 border border-gray-300 p-1 outline-none text-[12px] rounded-sm bg-white cursor-pointer">
+    <option value="Both">Both</option>
+    <option value="Active">Active</option>
+    <option value="Deactive">Deactive</option>
+  </select>
+</div>
+</div>
+
+        <div class="flex flex-col justify-between pt-1">
+          <div class="space-y-2 pl-4">
+<div class="flex items-center mb-1">
+  <label class="w-28 font-bold text-gray-600 text-[12px]">Branch</label>
+  
+  <div class="flex-1 flex border border-gray-300 relative rounded-sm bg-white shadow-sm focus-within:ring-1 focus-within:ring-red-400">                
+    
+    <!-- Input Field: Ab ye sirf modal ke filter ke liye ya search text store karne ke liye use hoga -->
+    <input 
+      type="text" 
+      [(ngModel)]="branchSearchText"
+      (input)="onBranchSearch()"
+      placeholder="Type to filter in modal..."
+      class="w-full p-1.5 outline-none text-[12px] bg-white"
+      autocomplete="off"
+    >
+    
+    <!-- Search Icon: Modal open karne ke liye -->
+    <span 
+      (click)="toggleBranchModal()" 
+      class="p-1 bg-gray-50 border-l border-gray-200 text-gray-400 cursor-pointer hover:bg-red-500 hover:text-white transition-all flex items-center justify-center w-9"
+      title="View All Branches">
+      🔍
+    </span>
+
+    <!-- Dropdown list (<ul>) yahan se remove kar di gayi hai -->
+  </div>
+</div>
+
+<!-- Modal wala code same rahega -->
+<div *ngIf="isBranchModalOpen" 
+     class="fixed inset-0 z-[3000] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-md shadow-2xl rounded-sm border-t-4 border-red-600 animate-in zoom-in duration-200">
+        <div class="flex justify-between items-center p-3 border-b bg-gray-50">
+            <h3 class="text-[12px] font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                🏢 Select Branches
+            </h3>
+            <button (click)="toggleBranchModal()" 
+                    class="text-gray-400 hover:text-red-500 text-2xl font-bold leading-none">&times;</button>
+        </div>
+
+        <div class="max-h-80 overflow-y-auto p-1 custom-scrollbar">
+            <div class="p-2 sticky top-0 bg-white">
+                <input type="text" 
+                       [(ngModel)]="branchSearchText" 
+                       (input)="onBranchSearch()"
+                       placeholder="Filter branches..." 
+                       class="w-full p-1 border border-gray-200 text-[11px] outline-none rounded-sm">
+            </div>
+
+            <ul class="list-none p-0 m-0">
+                <li *ngFor="let branch of filteredBranchSuggestionsmain" 
+                    class="flex items-center gap-3 p-2.5 hover:bg-red-50 border-b border-gray-50 last:border-none cursor-pointer transition-colors"
+                    (click)="toggleBranchSelection(branch)">
+                    
+                    <input type="checkbox" 
+                           [checked]="branch.isSelected" 
+                           (click)="$event.stopPropagation()"
+                           (change)="toggleBranchSelection(branch)"
+                           class="w-4 h-4 accent-red-600 cursor-pointer">
+                    
+                    <div class="flex flex-col">
+                        <span class="text-[12px] text-gray-800 font-medium uppercase">{{ branch.branchName }}</span>
+                        <span *ngIf="branch.branchCode" class="text-[10px] text-gray-400">{{ branch.branchCode }}</span>
+                    </div>
+                </li>
+
+                <li *ngIf="filteredBranchSuggestionsmain.length === 0" class="p-5 text-center text-gray-400 text-[11px] italic">
+                    No branches found.
+                </li>
+            </ul>
+        </div>
+
+        <div class="p-3 border-t bg-gray-50 flex justify-end gap-2">
+            <button (click)="toggleBranchModal()" 
+                    class="px-4 py-1.5 text-[11px] font-bold text-gray-500 hover:bg-gray-200 rounded-sm uppercase">
+                Cancel
+            </button>
+            <button (click)="confirmSelection()" 
+                    class="px-6 py-1.5 text-[11px] font-bold bg-red-600 text-white hover:bg-red-700 rounded-sm shadow-md transition-all uppercase">
+                Confirm Selection
+            </button>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- ✅ NAYA INDEPENDENT DUAL CALENDAR CODE (Yahan paste karein): -->
+<div class="space-y-2">
+  <div class="flex items-center">
+    <label class="w-24 font-bold text-gray-600 text-[12px]">Date Range</label>
+    
+    <div (click)="openCustomRangeCalendar()" 
+         class="flex-1 flex border border-gray-300 items-center pr-2 bg-white relative h-[28px] rounded-sm shadow-sm cursor-pointer hover:border-red-400 transition-colors">
+      <input type="text"
+             [value]="dateRangeInputValue"
+             placeholder="Select Date Timeline Range..."
+             class="w-full p-1 outline-none text-[12px] bg-transparent cursor-pointer pointer-events-none"
+             readonly />
+      <span class="text-gray-400 text-[12px]">📅</span>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="isCustomRangeModalOpen" 
+     class="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-150">
+  
+  <div class="bg-white rounded-md shadow-2xl w-[820px] border border-gray-200 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
+    
+    <div class="p-3 bg-gray-50 border-b flex justify-between items-center shrink-0">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
+        📅 Select Custom Date Timeline Range
+      </h3>
+      <button (click)="closeCustomRangeCalendar()" class="text-gray-400 hover:text-red-600 text-xl font-bold leading-none">&times;</button>
+    </div>
+
+    <div class="flex flex-1 bg-white">
+      
+      <div class="flex-1 p-4 border-r border-gray-100">
+        <div class="flex justify-between items-center mb-3">
+          <button (click)="shiftLeftCalendar(-1)" class="p-1 px-2 text-gray-500 hover:bg-gray-100 rounded-sm font-bold text-sm">◀</button>
+          <span class="text-xs font-bold text-gray-800 uppercase tracking-wide">{{ getCalendarMonthLabel(currentLeftCalendarDate) }}</span>
+          <button (click)="shiftLeftCalendar(1)" class="p-1 px-2 text-gray-500 hover:bg-gray-100 rounded-sm font-bold text-sm">▶</button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-gray-400 mb-1.5 uppercase">
+          <div *ngFor="let day of weekDaysHeaders">{{ day }}</div>
+        </div>
+
+        <div class="grid grid-cols-7 gap-y-1 gap-x-1">
+          <div *ngFor="let cell of leftMonthDaysGrid" 
+               (click)="!cell.isFuture && handleCellClick(cell.dateString)"
+               [ngClass]="{
+                 'text-gray-300 pointer-events-none': !cell.isCurrentMonth,
+                 'text-gray-400 bg-gray-100/50 cursor-not-allowed pointer-events-none opacity-40': cell.isCurrentMonth && cell.isFuture,
+                 'text-gray-700 font-medium hover:bg-red-50': cell.isCurrentMonth && !cell.isFuture && !isCellActive(cell.dateString) && !isCellWithinRange(cell.dateString),
+                 'bg-red-600 text-white font-bold rounded-sm shadow-sm': !cell.isFuture && isCellActive(cell.dateString),
+                 'bg-red-50 text-red-800 font-semibold': !cell.isFuture && isCellWithinRange(cell.dateString)
+               }"
+               class="h-7 flex items-center justify-center text-xs cursor-pointer transition-all">
+            {{ cell.dayNumber }}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 p-4 border-r border-gray-100">
+        <div class="flex justify-between items-center mb-3">
+          <button (click)="shiftRightCalendar(-1)" class="p-1 px-2 text-gray-500 hover:bg-gray-100 rounded-sm font-bold text-sm">◀</button>
+          <span class="text-xs font-bold text-gray-800 uppercase tracking-wide">{{ getCalendarMonthLabel(currentRightCalendarDate) }}</span>
+          <button (click)="shiftRightCalendar(1)" class="p-1 px-2 text-gray-500 hover:bg-gray-100 rounded-sm font-bold text-sm">▶</button>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-gray-400 mb-1.5 uppercase">
+          <div *ngFor="let day of weekDaysHeaders">{{ day }}</div>
+        </div>
+
+        <div class="grid grid-cols-7 gap-y-1 gap-x-1">
+          <div *ngFor="let cell of rightMonthDaysGrid" 
+               (click)="!cell.isFuture && handleCellClick(cell.dateString)"
+               [ngClass]="{
+                 'text-gray-300 pointer-events-none': !cell.isCurrentMonth,
+                 'text-gray-400 bg-gray-100/50 cursor-not-allowed pointer-events-none opacity-40': cell.isCurrentMonth && cell.isFuture,
+                 'text-gray-700 font-medium hover:bg-red-50': cell.isCurrentMonth && !cell.isFuture && !isCellActive(cell.dateString) && !isCellWithinRange(cell.dateString),
+                 'bg-red-600 text-white font-bold rounded-sm shadow-sm': !cell.isFuture && isCellActive(cell.dateString),
+                 'bg-red-50 text-red-800 font-semibold': !cell.isFuture && isCellWithinRange(cell.dateString)
+               }"
+               class="h-7 flex items-center justify-center text-xs cursor-pointer transition-all">
+            {{ cell.dayNumber }}
+          </div>
+        </div>
+      </div>
+
+      <div class="w-[160px] bg-gray-50 p-2 flex flex-col gap-1 shrink-0 border-l border-gray-100 justify-center">
+        <button (click)="applyCustomPresetSlots('today')" class="w-full text-left px-3 py-1.5 rounded-sm hover:bg-red-50 hover:text-red-700 text-xs font-bold uppercase text-gray-600 transition-colors">Today</button>
+        <button (click)="applyCustomPresetSlots('yesterday')" class="w-full text-left px-3 py-1.5 rounded-sm hover:bg-red-50 hover:text-red-700 text-xs font-bold uppercase text-gray-600 transition-colors">Yesterday</button>
+        <button (click)="applyCustomPresetSlots('thisWeek')" class="w-full text-left px-3 py-1.5 rounded-sm hover:bg-red-50 hover:text-red-700 text-xs font-bold uppercase text-gray-600 transition-colors">This Week</button>
+        <button (click)="applyCustomPresetSlots('lastWeek')" class="w-full text-left px-3 py-1.5 rounded-sm hover:bg-red-50 hover:text-red-700 text-xs font-bold uppercase text-gray-600 transition-colors">Last Week</button>
+        <button (click)="applyCustomPresetSlots('thisMonth')" class="w-full text-left px-3 py-1.5 rounded-sm hover:bg-red-50 hover:text-red-700 text-xs font-bold uppercase text-gray-600 transition-colors">This Month</button>
+        <button (click)="applyCustomPresetSlots('lastMonth')" class="w-full text-left px-3 py-1.5 rounded-sm hover:bg-red-50 hover:text-red-700 text-xs font-bold uppercase text-gray-600 transition-colors">Last Month</button>
+        <button (click)="applyCustomPresetSlots('lastYear')" class="w-full text-left px-3 py-1.5 rounded-sm hover:bg-red-50 hover:text-red-700 text-xs font-bold uppercase text-gray-600 transition-colors">Last Year</button>
+      </div>
+    </div>
+
+    <div class="p-3 bg-gray-50 border-t flex justify-between items-center shrink-0">
+      <div class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+        Selected: <span class="text-red-600 font-black">{{ customStartSelectedDate || 'None' }}</span> 
+        <span *ngIf="customEndSelectedDate"> ➔ {{ customEndSelectedDate }}</span>
+      </div>
+      <div class="flex gap-2">
+        <button (click)="closeCustomRangeCalendar()" 
+                class="px-4 py-1.5 text-[11px] font-bold text-gray-500 hover:bg-gray-200 rounded-sm uppercase tracking-wide">
+          Cancel
+        </button>
+        <button (click)="confirmSelectedRangePipeline()" 
+                [disabled]="!customStartSelectedDate"
+                class="px-6 py-1.5 text-[11px] font-bold bg-red-600 text-white hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-sm shadow-md transition-all uppercase tracking-wide">
+          Select Range
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+            <div class="flex gap-4">
+              <span class="text-blue-600 font-bold text-[11px] cursor-pointer hover:underline">Advance Filter</span>
+              <span (click)="searchQuery=''; getOrgList()" (click)="resetFilters()" class="text-blue-600 font-bold text-[11px] cursor-pointer hover:underline">Clear</span>
+            </div>
+          </div>
+          <div class="flex justify-end mt-4">
+            <button (click)="onSearch()"  class="bg-[#4a3f3f] text-white px-8 py-1.5 font-bold shadow-md uppercase text-[11px] hover:bg-black transition-all">
+              Search Organization
+            </button>
+            &nbsp;
+            <!-- <button (click)="AllSearch()"  class="bg-[#4a3f3f] text-white px-8 py-1.5 font-bold shadow-md uppercase text-[11px] hover:bg-black transition-all">
+              All Organizations
+            </button> -->
+          </div>
+        </div>
+      </div>
+    </div>
+<div class="bg-[#4a3f3f] p-4 flex justify-between items-center text-white">
+  <div class="font-bold uppercase tracking-widest text-[16px]">Organization Records</div>
+  
+  <div class="flex items-center gap-3">
+
+  <button type="button" (click)="openColumnModal()" class="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700">
+    ⚙️ Customize Columns
+  </button>
+
+    <div class="relative inline-block">
+      <button type="button" (click)="toggleExportMenu(); $event.stopPropagation()"
+        class="bg-blue-600 hover:bg-blue-700 px-4 py-2 text-[14px] font-bold shadow-md flex items-center gap-2 rounded transition-all">
+        <span>💾</span> EXPORT
+        <span [class.rotate-180]="isExportOpen" class="transition-transform text-[10px] ml-1">▼</span>
+      </button>
+
+      <div *ngIf="isExportOpen"
+        class="absolute right-0 mt-2 w-48 bg-white text-gray-800 rounded shadow-2xl z-[100] border border-gray-200 overflow-hidden">
+        <!-- <button type="button" (click)="printData()"
+          class="w-full text-left px-4 py-3 hover:bg-gray-100 flex items-center gap-2 border-b border-gray-100">
+          <span>🖨️</span> Print Records
+        </button> -->
+        <button type="button" (click)="downloadPDF()"
+          class="w-full text-left px-4 py-3 hover:bg-gray-100 flex items-center gap-2">
+          <span>📄</span> Download as PDF
+        </button>
+        <button type="button" (click)="downloadExcel()"
+          class="w-full text-left px-4 py-3 hover:bg-gray-100 flex items-center gap-2">
+          <span class="text-green-600">📊</span> Download as Excel
+        </button>
+      </div>
+    </div>
+
+    <button (click)="openForm()" *ngIf="CheckPermissionService.hasPermission(PermissionID,'Add');"
+      class="bg-green-600 hover:bg-green-700 px-6 py-2 text-[14px] font-bold shadow-md flex items-center gap-2 rounded transition-all">
+      <span class="text-xl">+</span> ADD NEW ORGANIZATION
+    </button>
+    <div class="bg-green-600 text-white px-6 py-2 rounded-full text-sm font-semibold flex items-center gap-2 shadow">
+  <span class="bg-white text-green-600 w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold">
+    {{ organizations.length }}
+  </span>
+  <span>Total Organizations</span>
+</div>
+  </div>
+</div>
+
+      <div class="overflow-x-auto" #tableToExport id="printable-table">
+   <div class="relative">
+  <!-- 🔥 Wrapper added for hide/show logic -->
+<div *ngIf="showTable">
+  <table class="w-full border-collapse">
+    <thead>
+      <tr class="bg-gray-200 text-gray-700 uppercase text-[13px] border-b-2 border-gray-300">
+        <th class="p-5 w-10 no-export"></th>
+        <th *ngFor="let col of selectedColumns" class="p-5 text-left font-bold whitespace-nowrap">
+          {{ col }}
+        </th>
+        <th class="p-5 text-center font-bold sticky right-0 bg-gray-200 border-l shadow-sm no-export">Action</th>
+      </tr>
+    </thead>
+
+    <tbody class="bg-white divide-y divide-gray-200" *ngIf="CheckPermissionService.hasPermission(PermissionID,'View')">
+      
+      <ng-container *ngIf="paginatedOrganizations && paginatedOrganizations.length > 0; else noData">
+        <tr *ngFor="let org of paginatedOrganizations" 
+            [class.row-blink]="org.id === highlightedOrgId"
+            (dblclick)="editOrg(org)"
+            class="hover:bg-blue-50 transition-colors text-gray-800 cursor-pointer">
+          
+          <td class="p-5 text-center text-gray-300 no-export">⠿</td>
+
+          <td *ngFor="let col of selectedColumns" class="p-5">
+            <ng-container [ngSwitch]="col">
+              <span *ngSwitchCase="'Org ID'" class="font-bold text-blue-700 uppercase">{{org.id}}</span>
+              <span *ngSwitchCase="'Org Name'" class="font-bold text-blue-700 uppercase">{{org.orgName}}</span>
+              
+              <span *ngSwitchCase="'Type'">
+                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-[12px] font-bold uppercase">
+                  {{org.selectedRoles}}
+                </span>
+              </span>
+<span *ngSwitchCase="'Branches'">
+  <button type="button" 
+          (click)="openBranchesModal(org, $event)"
+          class="bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 px-2.5 py-1 rounded text-[11px] font-bold shadow-sm transition-all uppercase flex items-center gap-1">
+    👁️ View ({{ org.orgBranches?.length || org.branches?.length || 0 }})
+  </button>
+</span>
+
+<span *ngSwitchCase="'Countries'">
+  <button type="button" 
+          (click)="openCountriesModal(org, $event)"
+          class="bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white border border-amber-200 px-2.5 py-1 rounded text-[11px] font-bold shadow-sm transition-all uppercase flex items-center gap-1">
+    🌍 View Countries
+  </button>
+</span>
+              <span *ngSwitchDefault class="font-medium text-gray-700">
+                {{ org[columnFieldMap[col]] || '-' }}
+              </span>
+            </ng-container>
+          </td>
+
+          <td class="p-5 sticky right-0 bg-white border-l text-center shadow-sm">
+            <div class="flex items-center justify-center gap-3">
+              <button [title]="org.status === 1 ? 'Deactivate' : 'Activate'"
+                      (click)="$event.stopPropagation(); toggleOrgStatus(org)"
+                      class="flex items-center gap-2 px-3 py-1.5 rounded-md transition-all font-medium text-sm shadow-sm border no-export"
+                      [ngClass]="org.status === 1 ? 'bg-green-50 text-green-600 border-green-200 hover:bg-green-600 hover:text-white' : 'bg-gray-50 text-gray-500 border-gray-200 hover:bg-gray-600 hover:text-white'">
+                <span class="relative flex h-2 w-2">
+                  <span *ngIf="org.status === 1" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span [class]="org.status === 1 ? 'bg-green-500' : 'bg-gray-500'" class="relative inline-flex rounded-full h-2 w-2"></span>
+                </span>
+                <span>{{ org.status === 1 ? 'Active' : 'Inactive' }}</span>
+              </button>
+
+              <button title="Edit" (click)="editOrg(org)" *ngIf="CheckPermissionService.hasPermission(PermissionID,'Edit')" 
+                      class="flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-600 border border-blue-200 rounded-md hover:bg-blue-600 hover:text-white transition-all font-medium text-sm shadow-sm no-export">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" /></svg>
+                <span>Edit</span>
+              </button>
+
+              <button title="Delete" (click)="deleteOrg(org.id)" *ngIf="CheckPermissionService.hasPermission(PermissionID,'Delete')" 
+                      class="flex items-center gap-2 px-3 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-md hover:bg-red-600 hover:text-white transition-all font-medium text-sm shadow-sm no-export">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
+                <span>Delete</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </ng-container>
+
+      <ng-template #noData>
+        <tr>
+          <td [attr.colspan]="selectedColumns.length + 2" class="p-12 text-center">
+            <div class="flex flex-col items-center justify-center">
+              <div class="bg-blue-50 p-4 rounded-full mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="w-16 h-16 text-blue-400">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-gray-700">No Organizations Found</h3>
+              <p class="text-sm text-gray-500 mt-1">There are no organizations available to display right now.</p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </tbody>
+  </table>
+</div>
+</div>
+      <div class="flex flex-col sm:flex-row items-center justify-between bg-white p-4 border-t border-gray-200 mt-2 shadow-sm rounded-b-lg gap-4 no-export" *ngIf="organizations.length > 0">
+  
+  <div class="flex items-center gap-4 flex-wrap justify-center sm:justify-start">
+    <div class="flex items-center gap-2">
+      <label class="text-[12px] font-bold text-gray-600 whitespace-nowrap">Show entries:</label>
+      <select 
+        [(ngModel)]="pageSize" 
+        (change)="onPageSizeChange()"
+        class="bg-gray-50 border border-gray-300 text-gray-700 text-[12px] font-bold rounded p-1 outline-none shadow-sm cursor-pointer focus:border-red-500 focus:ring-1 focus:ring-red-400">
+        <option [value]="10">10</option>
+        <option [value]="20">20</option>
+        <option [value]="30">30</option>
+        <option [value]="40">40</option>
+        <option [value]="50">50</option>
+        <option [value]="100">100</option>
+      </select>
+    </div>
+
+    <div class="text-[12px] text-gray-600 font-medium">
+      Showing 
+      <span class="font-bold text-gray-800">{{ organizations.length === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}</span> 
+      to 
+      <span class="font-bold text-gray-800">{{ Math.min(currentPage * pageSize, organizations.length) }}</span> 
+      of 
+      <span class="font-bold text-gray-800">{{ organizations.length }}</span> 
+      Organizations
+    </div>
+  </div>
+
+  <div class="flex items-center gap-1.5">
+    <button (click)="setPage(1)" [disabled]="currentPage === 1"
+      class="p-1.5 text-gray-500 hover:text-red-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-[11px] font-bold">
+      ««
+    </button>
+
+    <button (click)="setPage(currentPage - 1)" [disabled]="currentPage === 1"
+      class="px-3 py-1 text-[11px] font-bold uppercase border border-gray-300 rounded bg-white hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-xs">
+      Prev
+    </button>
+
+    <div class="flex items-center mx-1 shadow-sm border border-gray-200 rounded overflow-hidden">
+      <span class="px-3 py-1 text-[12px] font-black bg-[#4a3f3f] text-white">
+        {{currentPage}}
+      </span>
+      <span class="px-3 py-1 text-[12px] font-bold bg-gray-50 text-gray-600 border-l border-gray-200">
+        of {{totalPages}}
+      </span>
+    </div>
+
+    <button (click)="setPage(currentPage + 1)" [disabled]="currentPage === totalPages"
+      class="px-3 py-1 text-[11px] font-bold uppercase border border-gray-300 rounded bg-white hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-xs">
+      Next
+    </button>
+
+    <button (click)="setPage(totalPages)" [disabled]="currentPage === totalPages"
+      class="p-1.5 text-gray-500 hover:text-red-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-[11px] font-bold">
+      »»
+    </button>
+  </div>
+
+</div>
+      </div>
+    </div>
+<div *ngIf="showColumnModal" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-[600px] flex flex-col max-h-[75vh] animate-in fade-in zoom-in duration-200">
+    
+    <div class="shrink-0 p-4 bg-gray-100 border-b flex justify-between items-center font-bold text-gray-700 rounded-t-xl">
+      <span class="flex items-center gap-2">⚙️ Manage Table Columns</span>
+      <button (click)="closeColumnModal()" class="text-2xl hover:text-red-500">&times;</button>
+    </div>
+    
+    <div class="flex-1 overflow-y-auto p-6 grid grid-cols-2 gap-6" cdkDropListGroup>
+      <div>
+        <p class="text-[10px] uppercase font-black text-gray-400 mb-2 tracking-widest">Available (Hidden)</p>
+        <div cdkDropList [cdkDropListData]="availableColumns" (cdkDropListDropped)="drop($event)" class="min-h-[250px] border-2 border-dashed border-gray-200 rounded-lg p-2 bg-gray-50">
+          <div *ngFor="let col of availableColumns" cdkDrag class="bg-white border p-3 mb-2 rounded shadow-sm cursor-move text-[12px] font-bold text-gray-600 hover:border-blue-400">
+            {{ col }}
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="text-[10px] uppercase font-black text-blue-500 mb-2 tracking-widest">Visible In Table</p>
+        <div cdkDropList [cdkDropListData]="selectedColumns" (cdkDropListDropped)="drop($event)" class="min-h-[250px] border-2 border-blue-100 rounded-lg p-2 bg-blue-50">
+          <div *ngFor="let col of selectedColumns" cdkDrag class="bg-white border-blue-200 border p-3 mb-2 rounded shadow-sm cursor-move text-[12px] font-bold text-blue-700 hover:bg-blue-100">
+            {{ col }}
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="shrink-0 p-4 bg-gray-100 border-t flex justify-end gap-3 rounded-b-xl">
+      <button (click)="closeColumnModal()" class="bg-blue-600 text-white px-8 py-2 rounded-lg font-bold shadow-lg hover:bg-blue-700 transition-all">Save Changes</button>
+    </div>
+  </div>
+</div>
+  <div *ngIf="isFormOpen">
+    <div class="p-4 bg-gray-100 min-h-screen font-sans text-[12px]">
+      <div class="bg-[#4a3f3f] p-1.5 flex justify-between items-center text-white shadow-sm">
+        <div class="flex gap-4 px-2">
+          <button (click)="saveOrg()" class="hover:text-gray-300" title="Save"><i class="fas fa-save"></i> SAVE</button>
+          <button (click)="closeForm()" class="hover:text-red-400" title="Close"><i class="fas fa-times-circle"></i> CLOSE</button>
+        </div>
+        <div class="font-bold uppercase text-[10px] tracking-widest">New Organization Entry</div>
+        <div class="px-2 text-[10px] italic opacity-80">Fields in red are mandatory</div>
+      </div>
+
+      <div class="bg-white p-6 border border-gray-300 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
+          <div class="space-y-3">
+           <div class="flex items-center gap-2">
+  <label class="w-24 text-red-700 font-bold">Name</label>
+  <div class="flex-1">
+    <input type="text" 
+           [(ngModel)]="orgName" 
+           name="orgName" 
+           (input)="orgName = $event.target.value.toUpperCase()" 
+           (blur)="checkDuplicateOrg()" 
+           placeholder="Full Organization Name"
+           class="w-full border border-gray-300 p-1.5 focus:border-[#4a3f3f] outline-none shadow-sm" 
+           required 
+           #orgNameRef="ngModel">
+    
+    <!-- Required Validation -->
+    <div *ngIf="orgNameRef.invalid && (orgNameRef.dirty || orgNameRef.touched)" class="text-red-600 text-[11px] mt-1">
+      Organization Name is required.
+    </div>
+
+    <!-- Duplicate Error Message (Inline) -->
+    <div *ngIf="isDuplicate" class="text-amber-600 font-bold text-[11px] mt-1">
+      ⚠️ This name already exists in our database.
+    </div>
+  </div>
+</div>
+            <div class="flex items-center gap-2">
+              <label class="w-24 text-red-700 font-bold">Alias</label>
+              <div class="w-48">
+                <input type="text" [(ngModel)]="alias" (input)="alias = $event.target.value.toUpperCase()" name="alias" placeholder="Short Name"
+                       class="w-full border border-gray-300 p-1.5 focus:border-[#4a3f3f] outline-none" required #aliasRef="ngModel">
+                <div *ngIf="aliasRef.invalid && (aliasRef.dirty || aliasRef.touched)" class="text-red-600 text-[11px] mt-1">
+                  Alias is required.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-gray-50 border border-gray-200 p-3 rounded grid grid-cols-3 gap-y-2 gap-x-6 w-fit">
+            <label *ngFor="let role of ['shipper', 'consignee', 'services', 'agent', 'carrier']"
+              class="flex items-center gap-2 font-semibold cursor-pointer capitalize">
+              <input type="checkbox" [checked]="isRoleSelected(role)" (change)="toggleRole(role)" class="accent-[#4a3f3f]">
+              {{role}}
+            </label>
+            <label class="flex items-center gap-2 font-semibold cursor-pointer">
+              <input type="checkbox" class="accent-[#4a3f3f]"> Global
+            </label>
+          </div>
+        </div>
+
+        <div class="border border-gray-300 rounded-sm overflow-hidden">
+          <div class="bg-gray-100 border-b border-gray-300 flex items-center overflow-x-auto">
+            <button (click)="changeTab('general')"
+              [ngClass]="activeTab === 'general' ? 'bg-white border-t-2 border-t-[#4a3f3f] text-[#4a3f3f]' : 'text-gray-600'"
+              class="px-5 py-2 font-bold border-r border-gray-300 whitespace-nowrap">General</button>
+
+            <button *ngFor="let tab of ['shipper', 'consignee', 'services', 'agent', 'carrier']" (click)="changeTab(tab)"
+              [disabled]="!isRoleSelected(tab)"
+              [ngClass]="{'bg-white border-t-2 border-t-[#4a3f3f] text-[#4a3f3f]': activeTab === tab, 'opacity-30 grayscale pointer-events-none': !isRoleSelected(tab)}"
+              class="px-5 py-2 font-bold border-r border-gray-300 whitespace-nowrap capitalize">{{tab}}</button>
+
+            <button (click)="changeTab('account')"
+              [ngClass]="activeTab === 'account' ? 'bg-white border-t-2 border-t-[#4a3f3f] text-[#4a3f3f]' : 'text-gray-600'"
+              class="px-5 py-2 font-bold border-r border-gray-300 whitespace-nowrap">Account Info</button>
+            <button (click)="changeTab('billing')"
+              [ngClass]="activeTab === 'billing' ? 'bg-white border-t-2 border-t-[#4a3f3f] text-[#4a3f3f]' : 'text-gray-600'"
+              class="px-5 py-2 font-bold border-r border-gray-300 whitespace-nowrap">Billing</button>
+            <button (click)="changeTab('reg')"
+              [ngClass]="activeTab === 'reg' ? 'bg-white border-t-2 border-t-[#4a3f3f] text-[#4a3f3f]' : 'text-gray-600'"
+              class="px-5 py-2 font-bold border-r border-gray-300 whitespace-nowrap">Reg</button>
+            <button (click)="changeTab('IATA')"
+              [ngClass]="activeTab === 'IATA' ? 'bg-white border-t-2 border-t-[#4a3f3f] text-[#4a3f3f]' : 'text-gray-600'"
+              class="px-5 py-2 font-bold border-r border-gray-300 whitespace-nowrap">IATA</button>
+            <button [disabled]="true"
+              class="px-5 py-2 font-bold border-r border-gray-300 whitespace-nowrap text-gray-400 opacity-50 cursor-not-allowed">KYC</button>
+            <button (click)="changeTab('integrations')"
+              [ngClass]="activeTab === 'integrations' ? 'bg-white border-t-2 border-t-[#4a3f3f] text-[#4a3f3f]' : 'text-gray-600'"
+              class="px-5 py-2 font-bold border-r border-gray-300 whitespace-nowrap">Integrations</button>
+          </div>
+<div class="min-h-[450px]">
+  <div *ngIf="activeTab === 'general'" class="flex h-full min-h-[450px]">
+<!-- Sidebar Container -->
+<div class="w-48 border-r border-gray-300 bg-gray-50 overflow-y-auto relative min-h-[400px]">
+    <div class="bg-[#4a3f3f] text-white p-2 text-center font-bold text-[11px]">Branches</div>
+
+    <!-- Spinner (Ghumne wala loader) -->
+    <div *ngIf="isBranchLoading" class="absolute inset-0 flex flex-col items-center justify-center bg-white/80 z-10">
+        <div class="w-8 h-8 border-4 border-gray-200 border-t-blue-600 rounded-full animate-spin"></div>
+        <p class="text-[10px] mt-2 text-gray-500 font-bold animate-pulse">LOADING...</p>
+    </div>
+
+    <!-- Real Branch List -->
+    <ng-container *ngIf="!isBranchLoading">
+        <div *ngFor="let branch of branchList; let i = index"
+             (click)="selectBranch(branch, i)" 
+             [ngClass]="{
+               'bg-blue-100 border-l-4 border-blue-500': selectedBranchIndex === i,
+               'hover:bg-blue-50': selectedBranchIndex !== i
+             }"
+             class="p-2.5 cursor-pointer border-b border-gray-200 font-semibold text-[12px] flex justify-between items-center">
+            <span>{{ branch.branchName }}</span>
+            <i class="fa fa-pencil-alt text-gray-400 text-[10px]"></i>
+        </div>
+
+        <div *ngIf="branchList.length === 0" class="p-4 text-center text-gray-400 text-[11px]">
+            No branches found
+        </div>
+    </ng-container>
+</div>
+
+    <div class="flex-1 p-6 space-y-4 max-w-5xl">
+      <div class="flex items-center gap-4">
+ <div class="flex items-center gap-2">
+  <label class="w-40 text-red-700 font-bold text-[12px]">Branch Name</label>
+  
+<input 
+  type="text" 
+  [(ngModel)]="branchName" 
+  [readonly]="!isEditMode"
+  (input)="branchName = $event.target.value.toUpperCase()"
+  [ngClass]="{
+    'bg-[#f3f4f6] cursor-not-allowed text-gray-500': !isEditMode,
+    'bg-white border-gray-300 focus:border-[#4a3f3f]': isEditMode
+  }"
+  class="flex-1 border border-gray-300 p-1.5 outline-none text-[12px]" 
+  placeholder="Enter Branch Name..."
+/>
+<!-- 
+  <button 
+    (click)="onSaveBranch()" 
+    class="bg-[#4a3f3f] text-white px-3 py-1.5 text-[11px] font-bold hover:bg-black transition-all">
+    ADD
+  </button> -->
+</div>
+
+
+<div class="flex items-center gap-2 flex-1">
+  <label class="w-32 font-bold text-gray-700 text-[12px]">Line of Business</label>
+  
+  <div class="flex-1 relative" #lobDropdownContainer>
+
+    <!-- Selected Chips Area -->
+    <div 
+      (click)="toggleLobDropdown($event)"
+      class="min-h-[42px] border border-gray-300 rounded-lg bg-white p-2 flex flex-wrap gap-2 items-center cursor-pointer hover:border-[#4a3f3f]">
+
+      <!-- Chips with Cross -->
+      <div *ngFor="let item of selectedLineOfBusiness; let i = index" 
+           class="bg-[#4a3f3f] text-white text-[12px] px-3 py-1 rounded-full flex items-center gap-1.5">
+        <span>{{ item.serviceName }}</span>
+        <button 
+          (click)="removeLob(i, $event)"
+          class="ml-1 w-4 h-4 flex items-center justify-center text-xs hover:bg-red-600 rounded-full">
+          ✕
+        </button>
+      </div>
+
+      <!-- Text -->
+      <span class="text-[12px] text-gray-500 flex-1 ml-1">
+        {{ selectedLineOfBusiness.length === 0 ? 'Select Line of Business' : 'Add more...' }}
+      </span>
+    </div>
+
+    <!-- Dropdown Menu -->
+    <div *ngIf="showLobDropdown" 
+         class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-xl max-h-60 overflow-y-auto py-1">
+      
+      <div *ngFor="let item of lineOfBusinessList" 
+           (click)="toggleLobSelection(item)"
+           class="px-4 py-3 hover:bg-gray-50 flex items-center gap-3 cursor-pointer border-b last:border-0">
+
+        <input 
+          type="checkbox"
+          [checked]="isLobSelected(item)"
+          (click)="$event.stopPropagation()" 
+          class="w-4 h-4 accent-[#4a3f3f] cursor-pointer">
+
+        <span class="text-[13px]">{{ item.serviceName }}</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+<label class="flex items-center gap-2 text-sm font-semibold">
+  <input type="checkbox" 
+         [(ngModel)]="isDefault" 
+         [disabled]="!isEditMode || checkOtherDefaultExists()"
+         class="accent-[#4a3f3f]">
+  Set as Default
+</label>
+  
+  <!-- <label class="flex items-center gap-2 text-sm font-semibold">
+    <input type="checkbox" class="accent-[#4a3f3f]"> Deactivate
+  </label> -->
+<!-- 
+  <button (click)="prepareNewBranch()" class="px-4 py-1.5 border border-gray-400 bg-gray-100 font-bold">New</button>
+  
+  <button (click)="saveBranchToDB()" class="px-4 py-1.5 bg-[#654E51] text-white font-bold">Save</button> -->
+</div>
+
+      <div class="flex gap-4">
+        <label class="w-40 font-semibold text-gray-700">Address</label>
+        <div class="flex-1 flex flex-col gap-2">
+          <input type="text" [(ngModel)]="address" (input)="address = $event.target.value.toUpperCase()" [readonly]="!isEditMode" [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" name="address" placeholder="Building / Street"
+            class="border border-gray-300 p-1.5 outline-none focus:border-[#4a3f3f]">
+         <input type="text" 
+      [(ngModel)]="area" 
+      (input)="area = $event.target.value.toUpperCase()"
+      [readonly]="!isEditMode"
+      [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'"
+      name="area"
+      placeholder="Area / Locality"
+      class="border border-gray-300 p-1.5 outline-none focus:border-[#4a3f3f]">
+
+    <!-- Landmark -->
+    <input type="text" 
+      [(ngModel)]="landmark" 
+      (input)="landmark = $event.target.value.toUpperCase()"
+      [readonly]="!isEditMode"
+      [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'"
+      name="landmark"
+      placeholder="Landmark"
+      class="border border-gray-300 p-1.5 outline-none focus:border-[#4a3f3f]">
+
+        </div>
+      </div>
+
+<div class="space-y-4 p-4 bg-white rounded-lg">
+  <div class="flex items-center gap-3">
+    <label class="w-40 font-bold text-gray-700">Postal Code*</label>
+    <div class="flex-1 flex gap-2">
+      <div class="flex-1">
+        <input type="text" 
+               [(ngModel)]="postalCode" 
+               (input)="postalCode = $any($event.target).value.toUpperCase()" 
+               [readonly]="!isEditMode" 
+               [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" 
+               name="postalCode"
+               placeholder="Enter Pincode/Zip Code"
+               class="w-full border border-gray-300 p-2 outline-none rounded shadow-sm">
+        <p class="text-[10px] text-gray-400 mt-1">International zip codes are supported</p>
+      </div>
+      
+      <!-- Find Button -->
+      <button type="button" 
+              (click)="onFindClick()"
+              class="bg-[#4a3f3f] text-white px-4 py-2 rounded-md shadow-sm font-bold h-fit hover:opacity-90 transition-all border border-gray-600">
+        Find
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-6">
+    <div class="flex items-center gap-3">
+      <label class="w-40 text-red-700 font-bold">Country</label>
+      <input type="text" [(ngModel)]="country" name="country"  class="flex-1 p-2 bg-[#f3f4f6] border rounded outline-none text-gray-600">
+    </div>
+
+    <div class="flex items-center gap-3">
+      <label class="w-40 text-red-700 font-bold">State/Province</label>
+      <input type="text" [(ngModel)]="stateProvince" name="stateProvince" class="flex-1 p-2 border rounded outline-none">
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-6">
+    <div class="flex items-center gap-3">
+      <label class="w-40 text-red-700 font-bold">City</label>
+      <input type="text" [(ngModel)]="city" name="city" class="flex-1 p-2 border rounded outline-none">
+    </div>
+  </div>
+</div>
+
+      <!-- 
+<div class="grid grid-cols-2 gap-6">
+<div class="flex items-center gap-3">
+  <label class="w-40 text-red-700 font-bold">Country</label>
+  <div class="flex-1 flex flex-col relative">
+    
+    <div class="flex border border-gray-300 rounded overflow-hidden">
+      <input type="text" 
+             [(ngModel)]="country" 
+             (input)="country = $event.target.value.toUpperCase()"
+             [readonly]="!isEditMode"
+             [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'"
+             name="country_field_{{country.length}}"  (input)="onCountrySearch($event)" 
+             placeholder="Search Country..."
+             class="flex-1 p-1.5 outline-none" 
+             required 
+             #countryRef="ngModel" 
+             autocomplete="one-time-code">
+           <button 
+  (click)="handleSearchClick()"
+  type="button"
+  class="bg-gray-100 px-3 border-l border-gray-300 hover:bg-gray-200 h-10">
+  🔍
+</button>
+
+<div *ngIf="isPopupOpen" 
+     class="absolute left-0 top-11 w-full max-h-60 overflow-y-auto bg-white border border-gray-300 rounded shadow-lg z-50">
+  <ul>
+    <li *ngFor="let country of allCountryData" 
+        (click)="selectThisCountry(country.name)"
+        class="flex items-center px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm border-b border-gray-50 last:border-0">
+      <span class="mr-2">🌐</span>
+      {{ country.name | uppercase }}
+    </li>
+  </ul>
+</div>
+    </div>
+
+    <ul *ngIf="filteredCountries.length > 0 && country.length >= 3" 
+        class="absolute z-50 w-full bg-white border border-gray-300 mt-10 rounded shadow-lg max-h-60 overflow-y-auto">
+      <li *ngFor="let item of filteredCountries" 
+          (mousedown)="selectCountry(item.name)" 
+          class="p-2 hover:bg-blue-100 cursor-pointer border-b border-gray-100 last:border-none text-gray-800">
+        {{ item.name | uppercase }}
+      </li>
+    </ul>
+
+  </div>
+</div>
+
+ <div class="flex items-center gap-3">
+  <label class="w-40 text-red-700 font-bold">State/Province</label>
+  <div class="flex-1 flex flex-col relative">
+    
+    <div class="flex border border-gray-300 rounded overflow-hidden">
+      <input type="text" 
+             [(ngModel)]="stateProvince"
+             (input)="stateProvince = $event.target.value.toUpperCase()"
+                [readonly]="!isEditMode" 
+             [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'"
+             name="state_field_{{stateProvince.length}}" 
+             (input)="onStateSearch($event)" 
+             placeholder="Search State..." 
+             class="flex-1 p-1.5 outline-none"
+             autocomplete="one-time-code"
+             #stateRef="ngModel">
+   <button 
+    (click)="fetchRegionalStates()"
+    type="button"
+    class="bg-gray-100 px-3 border-l border-gray-300 hover:bg-gray-200 h-10">
+    🔍
+  </button>
+
+  <div *ngIf="isStatePopupVisible" 
+       class="absolute left-0 top-11 w-full max-h-60 overflow-y-auto bg-white border border-gray-300 rounded shadow-lg z-50">
+    <ul>
+      <li *ngFor="let state of regionalStateCollection" 
+          (click)="assignSelectedState(state.name)"
+          class="flex items-center px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm border-b border-gray-50 last:border-0">
+        <span class="mr-2">📍</span>
+        {{ state.name | uppercase }}
+      </li>
+    </ul>
+  </div>
+    </div>
+
+    <ul *ngIf="filteredStates.length > 0 && stateProvince.length >= 3" 
+        class="absolute z-50 w-full bg-white border border-gray-300 mt-10 rounded shadow-lg max-h-60 overflow-y-auto">
+      <li *ngFor="let state of filteredStates" 
+          (mousedown)="selectState(state)"
+          class="p-2 hover:bg-blue-100 cursor-pointer border-b border-gray-100 last:border-none text-gray-800">
+        {{ state | uppercase }}
+      </li>
+    </ul>
+
+  </div>
+</div>
+</div>
+
+      <div class="grid grid-cols-2 gap-6">
+        <div class="flex items-center gap-3">
+          <label class="w-40 text-red-700 font-bold">City</label>
+          <div class="flex-1 flex flex-col">
+            <div class="flex border border-gray-300 overflow-hidden">
+              <input type="text" [(ngModel)]="city" (input)="city = $event.target.value.toUpperCase()" [readonly]="!isEditMode" [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" name="city" placeholder="Search City..."
+                class="flex-1 p-1.5 outline-none" required #cityRef="ngModel">
+              <button class="bg-gray-100 px-3 border-l border-gray-300 hover:bg-gray-200">🔍</button>
+            </div>
+            <div *ngIf="cityRef.invalid && (cityRef.dirty || cityRef.touched)" class="text-red-600 text-[11px] mt-1">
+              City is required.
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="w-40">Postal Code</label>
+          <input type="text" [(ngModel)]="postalCode" (input)="postalCode = $event.target.value.toUpperCase()" [readonly]="!isEditMode" [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" name="postalCode"
+            class="flex-1 border border-gray-300 p-1.5 outline-none">
+        </div>
+      </div> -->
+
+      <div class="grid grid-cols-2 gap-6">
+        <div class="flex items-center gap-3">
+          <label class="w-40">Telephone</label>
+          <div class="flex flex-col flex-1">
+            <input type="text" [(ngModel)]="telephone" (input)="telephone = $event.target.value.toUpperCase()" [readonly]="!isEditMode" [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" name="telephone" maxlength="15" (keypress)="onlyNumbers($event)"
+              placeholder="Telephone (5-15 digits)" class="w-full border p-1.5 outline-none focus:border-blue-400"
+              [class.border-red-500]="telephone && telephone.length > 0 && telephone.length < 5">
+            <span *ngIf="telephone && telephone.length > 0 && telephone.length < 5" class="text-[10px] text-red-500 mt-1 font-semibold italic">⚠️ Telephone must be 5-15 digits</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="w-40">Fax</label>
+          <div class="flex flex-col flex-1">
+            <input type="text" [(ngModel)]="fax" (input)="fax = $event.target.value.toUpperCase()" [readonly]="!isEditMode" [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" name="fax" maxlength="13" (keypress)="onlyNumbers($event)"
+              class="w-full border p-1.5 outline-none focus:border-blue-400"
+              [class.border-red-500]="fax && fax.length > 0 && (fax.length < 6)">
+            <span *ngIf="fax && fax.length > 0 && fax.length < 6" class="text-[10px] text-red-500 mt-1 font-semibold italic">⚠️ Fax must be 6-13 digits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-6">
+        <div class="flex items-center gap-3">
+          <label class="w-40">Web Site</label>
+          <div class="flex flex-col flex-1">
+            <input type="text" [(ngModel)]="website"  (input)="website = $event.target.value.toUpperCase()" [readonly]="!isEditMode" [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" name="website" (input)="validateWebsite()" placeholder="e.g. www.google.com"
+              class="w-full border p-1.5 outline-none focus:border-blue-400"
+              [class.border-red-500]="website && website.length > 0 && isWebsiteInvalid">
+            <span *ngIf="website && website.length > 0 && isWebsiteInvalid" class="text-[10px] text-red-500 mt-1 font-semibold italic">⚠️ Invalid website format</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="w-40">Email Address</label>
+          <div class="flex-1 flex flex-col">
+          <input 
+  type="email" 
+  [(ngModel)]="email" 
+  (input)="email = $event.target.value.toUpperCase()"
+  [readonly]="!isEditMode"  
+  name="email" 
+  list="emailSuggestions" 
+  (input)="checkMainEmail()"
+  class="w-full border p-1.5 outline-none focus:border-blue-400"
+  [ngClass]="{
+    'border-red-500': email && email.length > 0 && isMainEmailInvalid,
+    'border-gray-300': !(email && email.length > 0 && isMainEmailInvalid),
+    'bg-[#f3f4f6] cursor-not-allowed text-gray-500': !isEditMode,
+    'bg-white': isEditMode
+  }"
+>
+            <datalist id="emailSuggestions"><option value="admin@cavalierlogistic.in"></datalist>
+            <span *ngIf="email && email.length > 0 && isMainEmailInvalid" class="text-[10px] text-red-500 font-bold">⚠️ Invalid Email Format</span>
+          </div>
+        </div>
+      </div>
+
+ <div class="border-t pt-6 mt-8">
+  <h3 class="text-lg font-bold text-gray-700 uppercase border-l-4 border-green-600 pl-3 mb-4">Contact Details</h3>
+  <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+    <div class="hidden md:grid grid-cols-6 gap-3 mb-2 px-1 text-[11px] font-bold text-gray-500 uppercase">
+      <label>Contact Name</label><label>Designation</label><label>Department</label>
+      <label>Mobile</label><label>Whatsapp</label><label>Email ID</label>
+    </div>
+    
+    <div class="space-y-3">
+      <div *ngFor="let contact of contacts; let i = index" class="grid grid-cols-1 md:grid-cols-6 gap-3 items-center">
+        
+        <input [(ngModel)]="contact.contactName" 
+               (input)="contact.contactName = $event.target.value.toUpperCase()" 
+               [readonly]="!isEditMode" 
+               [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" 
+               [name]="'branch_contact_name_' + selectedBranchIndex + '_' + i" placeholder="Name" class="w-full border p-2 rounded text-sm outline-none">
+        
+        <select [(ngModel)]="contact.DesignationId" 
+                [disabled]="!isEditMode" 
+                [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" 
+                [name]="'branch_contact_desig_' + selectedBranchIndex + '_' + i" class="w-full border p-2 rounded text-sm bg-white">
+          <option [ngValue]="null">-- Select --</option>
+          <option *ngFor="let des of designation" [ngValue]="des.id">{{ des.name | uppercase }}</option>
+        </select>
+        
+        <select [(ngModel)]="contact.DepartmentId" 
+                [disabled]="!isEditMode" 
+                [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" 
+                [name]="'branch_contact_dept_' + selectedBranchIndex + '_' + i" class="w-full border p-2 rounded text-sm bg-white">
+          <option [ngValue]="null">-- Select --</option>
+          <option *ngFor="let dept of department" [ngValue]="dept.id">{{ dept.name | uppercase }}</option>
+        </select>
+        
+        <input [(ngModel)]="contact.mobile" [disabled]="!isEditMode" [name]="'branch_contact_mob_' + selectedBranchIndex + '_' + i"
+               [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" 
+               type="text" maxlength="10" (keypress)="onlyNumbers($event)" placeholder="Mobile" class="w-full border p-2 rounded text-sm">
+        
+        <input [(ngModel)]="contact.whatsapp" [readonly]="!isEditMode" [name]="'branch_contact_wa_' + selectedBranchIndex + '_' + i"
+               [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" 
+               type="text" maxlength="10" (keypress)="onlyNumbers($event)" placeholder="Whatsapp" class="w-full border p-2 rounded text-sm">
+        
+        <div class="flex items-center gap-3">
+          <input [(ngModel)]="contact.email" [readonly]="!isEditMode" [name]="'branch_contact_email_' + selectedBranchIndex + '_' + i"
+                 [ngClass]="!isEditMode ? 'bg-[#f3f4f6] cursor-not-allowed text-gray-500' : 'bg-white'" 
+                 type="email" (input)="contact.email = $event.target.value.toUpperCase(); checkEmail(contact)" placeholder="Email" class="flex-1 border p-2 rounded text-sm">
+          
+          <button *ngIf="i === 0 && isEditMode" type="button" (click)="addContact()" class="text-green-600 font-bold text-2xl">+</button>
+          <button *ngIf="i > 0 && isEditMode" type="button" (click)="removeContact(i)" class="text-red-500 font-bold text-xl">x</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+      <div class="flex justify-end gap-3 mt-12 mb-4">
+<button 
+  (click)="onActionButtonClick()"
+  class="px-4 py-1.5 border border-gray-400 bg-gray-100 font-bold text-[12px]">
+
+  {{ getActionButtonText() }}
+
+</button>
+        <button (click)="saveOrg()" class="px-4 py-1.5 border border-gray-400 bg-gray-100 font-bold">Save Data</button>
+<button 
+  (click)="deleteSelectedBranch()"
+  class="px-4 py-1.5 border border-gray-400 bg-gray-100 font-bold text-red-600">
+
+  Delete
+</button>  
+    </div>
+    </div>
+  </div>
+
+  <div *ngIf="activeTab === 'shipper'" class="p-3 md:p-6 bg-gray-50 min-h-screen font-sans">
+    
+    <div class="animate-in fade-in duration-500">
+      <div class="flex flex-row justify-between items-center mb-6 gap-2 bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+        <div class="flex items-center gap-3">
+          <div class="bg-gray-100 p-2.5 rounded-xl hidden sm:flex items-center justify-center text-[#654E51]">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+          </div>
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-gray-800 leading-none">Shipper Management</h2>
+            <p class="hidden md:block text-xs text-gray-500 mt-1 uppercase tracking-wider font-semibold">Active Shipping Partners</p>
+          </div>
+        </div>
+        <button class="bg-[#654E51] text-white px-3 py-2 md:px-5 md:py-2.5 rounded-lg font-semibold text-xs md:text-sm uppercase">Add Shipper</button>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-6">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead class="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Shipper Details</th>
+                <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase text-center">Location</th>
+                <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase text-center">Mode</th>
+                <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4">
+                  <div class="font-bold text-gray-900 uppercase text-sm">GLOBAL LOGISTICS SOLUTIONS</div>
+                  <div class="text-[10px] text-gray-400 font-bold">INFO@GLOBAL.COM | JOHN DOE</div>
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-[#654E51]">INDIA</span>
+                </td>
+                <td class="px-6 py-4 text-center"><span class="text-[10px] font-black text-blue-600">AIR FREIGHT</span></td>
+                <td class="px-6 py-4 text-center">
+                  <button class="text-blue-600 px-2 text-sm">Edit</button>
+                  <button class="text-red-600 px-2 text-sm">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+        <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-6 flex items-center gap-2">
+          <span class="w-1.5 h-4 bg-[#654E51] rounded-full"></span> Quick Registration
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-4">
+            <input type="text" placeholder="COMPANY NAME" class="w-full px-4 py-2 border rounded-lg bg-gray-50 outline-none text-sm uppercase">
+            <input type="text" placeholder="CONTACT PERSON" class="w-full px-4 py-2 border rounded-lg bg-gray-50 outline-none text-sm uppercase">
+            <input type="email" placeholder="EMAIL ADDRESS" class="w-full px-4 py-2 border rounded-lg bg-gray-50 outline-none text-sm uppercase">
+          </div>
+          <div class="space-y-4">
+            <select class="w-full px-4 py-2 border rounded-lg bg-gray-50 outline-none text-sm uppercase">
+              <option>AIR FREIGHT</option><option>SEA FREIGHT</option>
+            </select>
+            <input type="text" placeholder="COUNTRY" class="w-full px-4 py-2 border rounded-lg bg-gray-50 outline-none text-sm uppercase">
+            <div class="flex gap-2">
+              <button class="flex-1 bg-gray-200 py-2 rounded-lg font-bold text-xs uppercase">Reset</button>
+              <button class="flex-1 bg-[#654E51] text-white py-2 rounded-lg font-bold text-xs uppercase shadow-md">Save Shipper</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="activeTab === 'consignee'" class="p-3 md:p-6 bg-gray-50 min-h-screen font-sans">
+
+  <div class="animate-in fade-in duration-500">
+    <div class="flex flex-row justify-between items-center mb-6 gap-2 bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+      <div class="flex items-center gap-3">
+        <div class="bg-gray-100 p-2.5 rounded-xl hidden sm:flex items-center justify-center text-[#654E51]">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-gray-800 leading-none">Consignee Management</h2>
+          <p class="hidden md:block text-xs text-gray-500 mt-1 uppercase tracking-wider font-semibold">Active Destination Partners (POD)</p>
+        </div>
+      </div>
+      <button class="bg-[#654E51] text-white px-3 py-2 md:px-5 md:py-2.5 rounded-lg font-bold text-xs md:text-sm uppercase shadow-md">
+        + Add Consignee
+      </button>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-8">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest">Consignee Details</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest text-center">Location</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest text-center">Phone</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-widest text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr class="hover:bg-gray-50/50 transition-colors">
+              <td class="px-6 py-4">
+                <div class="font-bold text-gray-900 uppercase text-sm">Cavalier Logistics Private Ltd</div>
+                <div class="text-[10px] text-gray-400 font-bold tracking-tight">INFO@CAVALIER.COM | RAHUL VERMA</div>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-[#654E51] uppercase">UNITED ARAB EMIRATES</span>
+                <div class="text-[9px] text-gray-400 mt-1 uppercase font-bold">DUBAI</div>
+              </td>
+              <td class="px-6 py-4 text-center text-sm font-semibold text-gray-700">+971 4 1234567</td>
+              <td class="px-6 py-4 text-center">
+                <div class="flex justify-center gap-2">
+                  <button class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg text-sm">✎</button>
+                  <button class="p-2 text-red-600 hover:bg-red-50 rounded-lg text-sm">🗑</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="bg-gray-100 p-2.5 rounded-xl text-[#654E51]"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></div>
+        <div><h2 class="text-xl font-bold text-gray-800 leading-none uppercase">Consignee Registration</h2><p class="text-[10px] text-gray-400 mt-1 uppercase font-bold tracking-widest">New Entry Mode</p></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="space-y-4">
+          <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest flex items-center gap-2"><span class="w-1.5 h-4 bg-[#654E51] rounded-full"></span> Legal Identity</h3>
+          <input type="text" placeholder="CONSIGNEE NAME" class="w-full px-4 py-2 border rounded-xl bg-gray-50 outline-none text-sm font-bold uppercase">
+          <div class="grid grid-cols-2 gap-4">
+            <input type="text" placeholder="VAT/TAX ID" class="w-full px-4 py-2 border rounded-xl bg-gray-50 outline-none text-sm font-bold uppercase">
+            <select class="w-full px-4 py-2 border rounded-xl bg-gray-50 outline-none text-sm font-bold uppercase">
+              <option>COMMERCIAL (B2B)</option>
+              <option>PRIVATE (B2C)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <input type="text" placeholder="CONTACT PERSON" class="w-full px-4 py-2 border rounded-xl bg-gray-50 outline-none text-sm font-bold uppercase">
+            <input type="text" placeholder="PHONE NO." class="w-full px-4 py-2 border rounded-xl bg-gray-50 outline-none text-sm font-bold uppercase">
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest flex items-center gap-2"><span class="w-1.5 h-4 bg-red-400 rounded-full"></span> Delivery Address</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <input type="text" placeholder="COUNTRY" class="w-full px-4 py-2 border rounded-xl bg-gray-50 outline-none text-sm font-bold uppercase">
+            <input type="text" placeholder="STATE" class="w-full px-4 py-2 border rounded-xl bg-gray-50 outline-none text-sm font-bold uppercase">
+          </div>
+          <input type="text" placeholder="WAREHOUSE NAME" class="w-full px-4 py-2 border rounded-xl bg-gray-50 outline-none text-sm font-bold uppercase">
+          <div class="grid grid-cols-2 gap-4">
+            <input type="text" placeholder="CITY" class="w-full px-4 py-2 border rounded-xl bg-gray-50 outline-none text-sm font-bold uppercase">
+            <input type="text" placeholder="ZIP CODE" class="w-full px-4 py-2 border rounded-xl bg-gray-50 outline-none text-sm font-bold uppercase">
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 pt-4">
+          <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2"><span class="w-1.5 h-4 bg-blue-400 rounded-full"></span> Instructions</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="text" placeholder="NOTIFY PARTY" class="w-full px-4 py-2 border rounded-xl bg-gray-50 outline-none text-sm font-bold uppercase">
+            <input type="text" placeholder="SPECIAL INSTRUCTIONS" class="w-full px-4 py-2 border rounded-xl bg-gray-50 outline-none text-sm font-bold uppercase">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 mt-8">
+        <button class="px-6 py-2 border-2 rounded-lg font-bold text-xs uppercase text-gray-400">Clear</button>
+        <button class="px-8 py-2 bg-[#654E51] text-white rounded-lg font-bold text-xs uppercase shadow-lg">Save Consignee</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div *ngIf="activeTab === 'agent'" class="animate-in fade-in duration-500">
+  <div class="flex-1 p-6 space-y-4 max-w-5xl">
+
+    <div class="flex items-center gap-4">
+      <!-- Branch Name -->
+       <div class="flex items-center gap-2 flex-1">
+    <label class="w-32 text-red-700 font-bold text-[12px]">Agent Name</label>
+    <input type="text" 
+           [(ngModel)]="agentName" 
+           (input)="agentName = $event.target.value.toUpperCase()"
+           class="flex-1 border border-gray-300 p-1.5 outline-none focus:border-[#4a3f3f] text-[12px]"
+           placeholder="Enter Agent Name..." />
+           
+  </div>
+      <div class="flex items-center gap-2 flex-1">
+        <label class="w-32 text-red-700 font-bold text-[12px]">Branch Name</label>
+        <input type="text" 
+               [(ngModel)]="agentBranchName" 
+               (keyup.enter)="onSaveBranch()"
+               class="flex-1 border border-gray-300 p-1.5 outline-none focus:border-[#4a3f3f] text-[12px]"
+               placeholder="Enter Branch Name..." />
+      </div>
+
+      <!-- Line of Business -->
+    <div class="flex items-center gap-2 flex-1">
+  <label class="w-32 font-bold text-gray-700 text-[12px]">Line of Business</label>
+  
+  <div class="flex-1 relative" #agentLobDropdownContainer>
+    <div 
+      (click)="toggleAgentLobDropdown($event)"
+      class="min-h-[42px] border border-gray-300 rounded-lg bg-white p-2 flex flex-wrap gap-2 items-center cursor-pointer hover:border-[#4a3f3f]">
+
+      <div *ngFor="let item of agentSelectedLineOfBusiness; let i = index" 
+           class="bg-[#4a3f3f] text-white text-[12px] px-3 py-1 rounded-full flex items-center gap-1.5">
+        <span>{{ item.serviceName }}</span>
+        <button 
+          (click)="removeAgentLob(i, $event)"
+          class="ml-1 w-4 h-4 flex items-center justify-center text-xs hover:bg-red-600 rounded-full">
+          ✕
+        </button>
+      </div>
+
+      <span class="text-[12px] text-gray-500 flex-1 ml-1">
+        {{ agentSelectedLineOfBusiness.length === 0 ? 'Select Line of Business' : 'Add more...' }}
+      </span>
+    </div>
+
+    <div *ngIf="showAgentLobDropdown" 
+         class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-xl max-h-60 overflow-y-auto py-1">
+      
+      <div *ngFor="let item of lineOfBusinessList" 
+           (click)="toggleAgentLobSelection(item)"
+           class="px-4 py-3 hover:bg-gray-50 flex items-center gap-3 cursor-pointer border-b last:border-0">
+
+        <input 
+          type="checkbox"
+          [checked]="isAgentLobSelected(item)"
+          (click)="$event.stopPropagation()" 
+          class="w-4 h-4 accent-[#4a3f3f] cursor-pointer">
+
+        <span class="text-[13px]">{{ item.serviceName }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+      <!-- <div class="flex gap-4">
+        <label class="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" [(ngModel)]="agentIsDefault" class="accent-[#4a3f3f]"> Set as Default
+        </label>
+        <label class="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" [(ngModel)]="agentIsDeactive" class="accent-[#4a3f3f]"> Deactivate
+        </label>
+      </div> -->
+    </div>
+
+    <!-- Address -->
+    <div class="flex gap-4">
+      <label class="w-40 font-semibold text-gray-700">Address</label>
+      <div class="flex-1 flex flex-col gap-2">
+        <input type="text" [(ngModel)]="agentAddress" placeholder="Building / Street"
+          class="border border-gray-300 p-1.5 outline-none focus:border-[#4a3f3f]">
+        <input type="text" [(ngModel)]="agentArea" placeholder="Area / Locality"
+          class="border border-gray-300 p-1.5 outline-none focus:border-[#4a3f3f]">
+        <input type="text" [(ngModel)]="agentLandmark" placeholder="Landmark"
+          class="border border-gray-300 p-1.5 outline-none focus:border-[#4a3f3f]">
+      </div>
+    </div>
+<!-- Country, State, City, Postal -->
+<div class="grid grid-cols-2 gap-6">
+  <!-- Country & Phone Code Group -->
+  <div class="flex items-center gap-3">
+    <label class="w-40 text-red-700 font-bold">Country</label>
+    <div class="flex-1 flex gap-2">
+      
+      <!-- Country Search Input -->
+      <div class="flex-1 flex flex-col relative">
+        <div class="flex border border-gray-300 rounded overflow-hidden bg-white">
+          <input type="text" 
+                 [(ngModel)]="agentCountry" 
+                 (input)="onAgentCountrySearch($event)" 
+                 placeholder="Search Country..."
+                 class="flex-1 p-1.5 outline-none text-[12px]" 
+                 #countryRef="ngModel">
+          <button class="bg-gray-100 px-3 border-l border-gray-300 hover:bg-gray-200">🔍</button>
+        </div>
+
+        <!-- Suggestions Dropdown -->
+        <ul *ngIf="filteredCountries.length" 
+            class="absolute top-full left-0 z-[100] w-full bg-white border border-gray-300 mt-1 rounded shadow-lg max-h-60 overflow-y-auto">
+          <li *ngFor="let item of filteredCountries" 
+              (mousedown)="selectAgentCountry(item.name)" 
+              class="p-2 hover:bg-red-50 cursor-pointer text-[12px] border-b border-gray-50 uppercase">
+            {{ item.name }}
+          </li>
+        </ul>
+      </div>
+
+      <!-- 🔥 Dialing Code Display (+91, +92, etc.) -->
+      <div class="w-20">
+        <input type="text" 
+               [(ngModel)]="agentCountryCode" 
+               placeholder="+91" 
+               readonly
+               class="w-full p-1.5 border border-gray-300 bg-gray-100 text-[#4a3f3f] text-center font-bold text-[12px] rounded outline-none shadow-sm"
+               title="Dialing Code">
+      </div>
+    </div>
+  </div>
+
+  <!-- State/Province Section (Unchanged) -->
+  <div class="flex items-center gap-3">
+    <label class="w-40">State/Province</label>
+    <div class="flex-1 flex flex-col">
+      <div class="flex border border-gray-300 rounded overflow-hidden bg-white">
+        <input type="text" 
+               [(ngModel)]="agentState" 
+               list="stateOptions"
+               placeholder="Search State..." 
+               class="flex-1 p-1.5 outline-none text-[12px]">
+        <button class="bg-gray-100 px-3 border-l border-gray-200 hover:bg-gray-200">🔍</button>
+      </div>
+      <datalist id="stateOptions">
+        <option *ngFor="let state of stateLookupList" [value]="state"></option>
+      </datalist>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 gap-6">
+  <div class="flex items-center gap-3">
+    <label class="w-40 text-red-700 font-bold">City</label>
+    <div class="flex-1 flex flex-col">
+      <div class="flex border border-gray-300 overflow-hidden">
+        <input type="text" [(ngModel)]="agentCity" placeholder="Search City..."
+          class="flex-1 p-1.5 outline-none">
+        <button class="bg-gray-100 px-3 border-l border-gray-300 hover:bg-gray-200">🔍</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="flex items-center gap-3">
+    <label class="w-40">Postal Code</label>
+    <div class="flex-1 flex gap-2">
+      <input type="text" 
+             [(ngModel)]="agentPostalCode" 
+             (input)="agentPostalCode = $any($event.target).value.toUpperCase()"
+             placeholder="Zip Code"
+             class="flex-1 border border-gray-300 p-1.5 outline-none">
+      
+      <!-- API Call Button -->
+      <button type="button" 
+              (click)="onFindAgentAddress()"
+              class="bg-[#4a3f3f] text-white px-3 py-1 rounded shadow-sm font-bold text-[12px] hover:opacity-90 transition-all border border-gray-600">
+        Find
+      </button>
+    </div>
+  </div>
+</div>
+
+    <!-- Telephone, Fax -->
+    <div class="grid grid-cols-2 gap-6">
+      <div class="flex items-center gap-3">
+        <label class="w-40">Telephone</label>
+        <input type="text" [(ngModel)]="agentTelephone" maxlength="15" (keypress)="onlyNumbers($event)"
+          placeholder="Telephone (5-15 digits)" class="flex-1 border p-1.5 outline-none">
+      </div>
+      <div class="flex items-center gap-3">
+        <label class="w-40">Fax</label>
+        <input type="text" [(ngModel)]="agentFax" maxlength="13" (keypress)="onlyNumbers($event)"
+          class="flex-1 border p-1.5 outline-none">
+      </div>
+    </div>
+
+    <!-- Website & Email -->
+    <div class="grid grid-cols-2 gap-6">
+      <div class="flex items-center gap-3">
+        <label class="w-40">Web Site</label>
+        <input type="text" [(ngModel)]="agentWebsite" (input)="validateWebsite()" 
+          placeholder="www.example.com" class="flex-1 border border-gray-300 p-1.5 outline-none">
+      </div>
+      <div class="flex items-center gap-3">
+        <label class="w-40">Email Address</label>
+        <input type="email" [(ngModel)]="agentEmail" class="flex-1 border border-gray-300 p-1.5 outline-none">
+      </div>
+    </div>
+
+    <!-- Contact Details Section -->
+    <div class="border-t pt-6 mt-8">
+      <h3 class="text-lg font-bold text-gray-700 uppercase border-l-4 border-green-600 pl-3 mb-4">Contact Details</h3>
+      <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+        <div class="space-y-3">
+          <div *ngFor="let contact of agentContacts; let i = index" class="grid grid-cols-1 md:grid-cols-6 gap-3 items-center">
+            <input [(ngModel)]="contact.contactName" placeholder="Name" class="w-full border p-2 rounded text-sm outline-none">
+          <select [(ngModel)]="contact.designationId" class="w-full border p-2 rounded text-sm bg-white">
+  <option [ngValue]="null" disabled selected>-- Select Designation --</option>
+  <option *ngFor="let des of designation" [value]="des.id">
+    {{ des.name | uppercase }}
+  </option>
+</select>
+         <select [(ngModel)]="contact.departmentId" class="w-full border p-2 rounded text-sm bg-white">
+  <option [ngValue]="null" disabled selected>Select Department</option>
+  
+  <option *ngFor="let dept of department" [value]="dept.id">
+    {{ dept.name | uppercase }}
+  </option>
+</select>
+            <input [(ngModel)]="contact.mobile" maxlength="10" placeholder="Mobile" class="w-full border p-2 rounded text-sm">
+            <input [(ngModel)]="contact.whatsapp" maxlength="10" placeholder="Whatsapp" class="w-full border p-2 rounded text-sm">
+            <div class="flex items-center gap-3">
+              <input [(ngModel)]="contact.email" type="email" placeholder="Email" class="flex-1 border p-2 rounded text-sm">
+              <button *ngIf="i === 0" (click)="agentaddContact()" class="text-green-600 font-bold text-2xl">+</button>
+              <button *ngIf="i > 0" (click)="agentremoveContact(i)" class="text-red-500 font-bold text-xl">x</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <!-- <div class="flex justify-end gap-3 mt-12 mb-4">
+      <button (click)="saveAgent()" class="px-4 py-1.5 border border-gray-400 bg-gray-100 font-bold hover:bg-gray-200">Save Agent</button>
+    </div> -->
+  </div>
+</div>
+</div>
+
+  <div *ngIf="activeTab !== 'general' && activeTab !== 'shipper' && activeTab !== 'consignee '" class="p-10 text-gray-500 font-bold italic">
+    {{activeTab | uppercase}} Section Content...  
+  </div>
+</div>
+
+        <div class="mt-6 flex justify-end gap-3 border-t pt-4">
+          <button (click)="closeForm()"
+            class="px-6 py-2 border border-gray-400 font-bold text-gray-600 hover:bg-gray-100 uppercase text-[11px]">
+            Cancel
+          </button>
+          <!-- <button type="button" 
+          (click)="goBack()" 
+          class="flex items-center gap-2 text-gray-600 hover:text-black font-bold uppercase text-[11px] transition-colors">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+    </svg>
+    Back
+  </button> -->
+        <button 
+  (click)="saveOrganization()"
+  class="bg-[#4a3f3f] text-white px-10 py-2 font-bold shadow-md hover:bg-black uppercase text-[11px] tracking-wider">
+
+  {{ isOrgEditMode ? 'Update Organization' : 'Save Organization' }}
+
+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showBranchDetailModal" 
+     class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+  
+  <div class="bg-white rounded shadow-2xl w-full max-w-[400px] overflow-hidden border-t-4 border-blue-600 animate-in zoom-in duration-200">
+    
+    <!-- Modal Header -->
+    <div class="p-3.5 bg-gray-50 border-b flex justify-between items-center">
+      <h3 class="text-[12px] font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
+        📋 {{ modalModalTitle }}
+      </h3>
+      <button (click)="closeBranchDetailModal()" 
+              class="text-gray-400 hover:text-red-500 text-2xl font-bold leading-none">&times;</button>
+    </div>
+    
+    <!-- Modal Content List -->
+    <div class="p-4 max-h-64 overflow-y-auto custom-scrollbar bg-white">
+      <ul class="list-none p-0 m-0 space-y-1.5">
+        <li *ngFor="let item of modalDataList" 
+            class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-sm text-[12px] font-bold text-gray-700 uppercase tracking-wide shadow-xs flex items-center gap-2">
+          <span class="text-blue-500">•</span> {{ item }}
+        </li>
+      </ul>
+    </div>
+    
+    <!-- Modal Footer -->
+    <div class="p-3 border-t bg-gray-50 flex justify-end">
+      <button (click)="closeBranchDetailModal()" 
+              class="px-5 py-1 bg-[#4a3f3f] text-white text-[11px] font-bold rounded-sm uppercase tracking-wider hover:bg-black shadow-md transition-all">
+        Close
+      </button>
+    </div>
+  </div>
+</div>

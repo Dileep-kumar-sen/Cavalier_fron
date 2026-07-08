@@ -1,0 +1,299 @@
+<section class="container mx-auto p-4 font-sans">
+  <div
+    class="flex flex-col md:flex-row justify-between items-center mb-6 gap-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+    <h2 class="text-2xl font-extrabold text-slate-800 tracking-tight">Employee Directory</h2>
+
+    <div class="flex flex-wrap items-center gap-3 mr-12">
+      <button (click)="loadUsers('all')"
+        class="flex items-center gap-2 px-6 py-2 text-white bg-gray-600 hover:bg-gray-700 rounded-lg shadow-md transition-all active:scale-95 whitespace-nowrap">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <span class="font-bold">All</span>
+      </button>
+      <button (click)="loadUsers('training')"
+        class="flex items-center gap-2 px-6 py-2 text-white bg-[#654E51] hover:opacity-90 rounded-lg shadow-md transition-all active:scale-95 whitespace-nowrap">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6l4 2" />
+        </svg>
+        <span class="font-bold">Training</span>
+      </button>
+      <button (click)="loadUsers('payroll')"
+        class="flex items-center gap-2 px-6 py-2 text-white bg-[#654E51] hover:opacity-90 rounded-lg shadow-md transition-all active:scale-95 whitespace-nowrap">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h10" />
+        </svg>
+        <span class="font-bold">Payroll</span>
+      </button>
+      <button (click)="loadUsers('freelancing')"
+        class="flex items-center gap-2 px-6 py-2 text-white bg-[#654E51] hover:opacity-90 rounded-lg shadow-md transition-all active:scale-95 whitespace-nowrap">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6M9 16h6M9 8h6" />
+        </svg>
+        <span class="font-bold">Freelancing</span>
+      </button>
+
+      <button (click)="addUser()" *ngIf="CheckPermissionService.hasPermission(PermissionID,'Add');"
+        class="flex items-center gap-2 px-6 py-2 text-white bg-[#654E51] hover:opacity-90 rounded-lg shadow-md transition-all active:scale-95 whitespace-nowrap">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4" />
+        </svg>
+        <span class="font-bold">Add Employee</span>
+      </button>
+      <div class="relative group">
+  <button
+    class="flex items-center gap-2 px-6 py-2 text-white bg-[#654E51] hover:opacity-90 rounded-lg shadow-md transition-all active:scale-95 whitespace-nowrap ">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+    </svg>
+    <span class="font-bold">Export</span>
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+    </svg>
+  </button>
+
+  <div class="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+    <div class="py-2">
+      <button (click)="exportToExcel()" class="flex items-center w-full px-4 py-2 text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">
+        <svg class="h-4 w-4 mr-3 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"/></svg>
+        Download Excel
+      </button>
+      <button (click)="downloadFullPDF()"
+  class="flex items-center gap-2 px-6 py-2 text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-md transition-all active:scale-95 whitespace-nowrap">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+  </svg>
+  <span class="font-bold">Download PDF</span>
+</button>
+      
+      <button (click)="printTable()" class="flex items-center w-full px-4 py-2 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors border-t border-slate-100">
+        <svg class="h-4 w-4 mr-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Print 
+      </button>
+    </div>
+  </div>
+</div>
+    </div>
+  </div>
+  <div *ngIf="loading" class="text-center py-20 bg-white rounded-xl shadow border">
+    <div class="inline-block animate-spin rounded-full h-10 w-10 border-t-4 border-b-4 border-blue-600"></div>
+    <p class="mt-4 text-slate-500 font-medium">Loading User Records...</p>
+  </div>
+
+  <div *ngIf="!loading" class="bg-white rounded-xl shadow-xl overflow-hidden border border-gray-200">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[3000px]">
+        <thead>
+          <tr class="bg-slate-100 border-b border-gray-300 text-[11px] uppercase tracking-wider text-slate-600">
+            <th class="p-4 font-bold">Employee Type</th>
+             <th class="p-4 font-bold">Employee Code</th>
+             <th class="p-4 font-bold">Secondary Email</th>
+            <th class="p-4 font-bold">Profile Details</th>
+            <th class="p-4 font-bold">Work & Designation</th>
+            <th class="p-4 font-bold">Contact & Location</th>
+            <th class="p-4 font-bold bg-blue-50/50">Detailed Address Info</th>
+            <th class="p-4 font-bold">KYC & Identifiers</th>
+            <th class="p-4 font-bold">Education Details</th>
+            <th class="p-4 font-bold">Payroll Info</th>
+            <th class="p-4 font-bold">Assets & Emergency</th>
+            <th class="p-4 font-bold text-center">Status</th>
+            <th
+              class="p-4 font-bold text-center bg-slate-200 sticky right-0 z-20 shadow-[-5px_0_10px_rgba(0,0,0,0.05)]">
+              Actions</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-gray-200" *ngIf="CheckPermissionService.hasPermission(PermissionID,'View');">
+          <tr *ngFor="let u of users" class="hover:bg-blue-50/20 transition-colors group">
+            <td class="p-4 border-r">
+              <p class="font-black text-indigo-700 text-xs">
+                {{ u.userType.toUpperCase() }}
+
+              </p>
+            </td>
+             <td class="p-4 border-r">
+              <p class="font-black text-indigo-700 text-xs">
+                {{ u.empCode }}
+
+              </p>
+            </td>
+             <td class="p-4 border-r">
+              <p class="font-black text-indigo-700 text-xs">
+                {{ u.secondaryEmail }}
+
+              </p>
+            </td>
+            <td class="p-4 border-r">
+              <div class="flex items-center gap-3">
+                <img class="w-12 h-12 rounded-full ring-2 ring-slate-100 object-cover shadow-sm"
+                  [src]="u.photoPath ? 'http://localhost:5000' + u.photoPath : 'assets/default-avatar.png'">
+                <div class="flex flex-col">
+                  <span class="font-bold text-slate-900">{{ u.firstName }} {{ u.lastName }}  </span>
+                  <span class="text-xs text-blue-600 font-medium lowercase italic">{{ u.email }}</span>
+                  <span class="text-[9px] text-slate-400 mt-1 uppercase font-bold">Blood: {{ u.bloodGroup }} | {{
+                    u.maritalStatus }}</span>
+                </div>
+              </div>
+            </td>
+
+            <td class="p-4 border-r">
+              <!-- <p class="font-black text-indigo-700 text-xs">{{ u.empCode }}</p> -->
+              <p class="font-bold text-slate-800 text-sm mt-0.5">{{ u.designation }}</p>
+              <p class="text-[10px] text-slate-500 uppercase tracking-tighter">{{ u.functionalArea }}</p>
+            </td>
+
+            <td class="p-4 border-r text-sm">
+              <p class="text-slate-800 font-bold">📞 {{ u.mobile }}</p>
+              <p class="text-slate-500 text-xs mt-1">📍 {{ u.location }}</p>
+              <p class="text-[9px] bg-slate-100 px-1 inline-block rounded mt-2">Join: {{ u.dateOfJoining |
+                date:'mediumDate' }}</p>
+            </td>
+
+            <td class="p-4 border-r bg-blue-50/10 min-w-[550px]">
+              <div class="flex flex-col gap-3">
+                <div class="bg-white border-l-4 border-blue-500 p-2 rounded shadow-sm">
+                  <span class="text-[9px] font-black text-blue-500 uppercase tracking-widest block mb-1">Present
+                    Address</span>
+                  <div class="grid grid-cols-2 gap-x-6 text-[10px] text-slate-700">
+                    <p><b>H.No:</b> {{u.presHouseNo}} | {{u.presBuilding}}</p>
+                    <p><b>Street:</b> {{u.presStreet}}</p>
+                    <p class="col-span-2 text-indigo-600"><b>Landmark:</b> {{u.presLandmark}}</p>
+                    <p><b>City:</b> {{u.presCity}} ({{u.presPincode}})</p>
+                    <p><b>Dist/State:</b> {{u.presDistrict}}, {{u.presState}}</p>
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <td class="p-4 border-r font-mono text-[10px]">
+              <div class="space-y-1">
+                <p class="bg-slate-50 border p-1 rounded">PAN: <span class="font-bold uppercase">{{ u.paN_No }}</span>
+                </p>
+                <p class="bg-slate-50 border p-1 rounded">UID: <span class="font-bold">{{ u.aadhaarNo }}</span></p>
+              </div>
+            </td>
+
+            <td class="p-4 border-r text-[10px]">
+              <div class="grid grid-cols-2 gap-2 font-semibold">
+                <span class="text-slate-400">10th: <b class="text-slate-800">{{ u.tenthYear }}</b></span>
+                <span class="text-slate-400">12th: <b class="text-slate-800">{{ u.twelfthYear }}</b></span>
+                <span class="text-slate-400">Grad: <b class="text-slate-800">{{ u.graduationYear }}</b></span>
+                <span class="text-slate-400">PG: <b class="text-slate-800">{{ u.postGraduationYear }}</b></span>
+              </div>
+            </td>
+
+            <td class="p-4 border-r">
+              <p class="text-emerald-700 font-black text-sm">₹{{ u.ctC_Monthly }}/mo</p>
+              <p class="text-[9px] text-slate-400 font-mono mt-1">Acc: {{ u.salaryAccountNo }}</p>
+            </td>
+
+            <td class="p-4 border-r">
+              <div class="flex flex-col gap-2">
+                <div class="flex gap-1">
+                  <span class="text-[8px] font-bold px-1 rounded border"
+                    [ngClass]="u.simIssued ? 'bg-green-50 text-green-600 border-green-200' : 'bg-gray-50 text-gray-400 border-gray-100'">SIM</span>
+                  <span class="text-[8px] font-bold px-1 rounded border"
+                    [ngClass]="u.invitationLetter ? 'bg-blue-50 text-blue-600 border-blue-200' : 'bg-gray-50 text-gray-400 border-gray-100'">INV</span>
+                </div>
+                <div class="text-[10px]">
+                  <p class="font-bold text-slate-700">{{ u.emergencyName }}</p>
+                  <p class="text-blue-600">{{ u.emergencyContactNo }}</p>
+                </div>
+              </div>
+            </td>
+
+            <td class="p-4 text-center border-r">
+              <span
+                [class]="u.status ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'"
+                class="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-tighter border">
+                {{ u.status ? 'Default' : 'Inactive' }}
+              </span>
+            </td>
+
+            <td
+              class="p-4 text-center sticky right-0 bg-white group-hover:bg-blue-50 z-10 shadow-[-5px_0_10px_rgba(0,0,0,0.05)] border-l">
+              <div class="flex justify-center gap-2">
+                <button (click)="modifyUser(u)" *ngIf="CheckPermissionService.hasPermission(PermissionID,'Edit');"
+                  class="p-2 text-amber-600 hover:bg-amber-100 rounded-lg transition border border-amber-200"
+                  title="Edit User">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+                <button (click)="deleteUser(u.id)" *ngIf="CheckPermissionService.hasPermission(PermissionID,'Delete');"
+                  class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition border border-red-200"
+                  title="Delete User">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<!-- Table content... -->
+
+<!-- Pagination Controls -->
+
+<div class="flex flex-col sm:flex-row items-center justify-between px-4 py-3 bg-white border-t border-gray-200 sm:px-6 mt-4 rounded-xl shadow-sm gap-4">
+  
+  <div class="flex items-center gap-4 flex-wrap justify-center sm:justify-start">
+    <div class="flex items-center gap-2">
+      <label class="text-sm font-medium text-slate-600 whitespace-nowrap">Show entries:</label>
+      <select 
+        (change)="onPageSizeChange($event)" 
+        [value]="pageSize"
+        class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-1.5 font-bold shadow-sm outline-none">
+        <option value="10">10</option>
+        <option value="20">20</option>
+        <option value="30">30</option>
+        <option value="40">40</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+    </div>
+    
+    <div>
+      <p class="text-sm text-gray-700 text-center sm:text-left">
+        Showing <span class="font-medium">{{ totalRecords === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}</span> 
+        to <span class="font-medium">{{ currentPage * pageSize > totalRecords ? totalRecords : currentPage * pageSize }}</span> 
+        of <span class="font-medium">{{ totalRecords }}</span> results
+      </p>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-center">
+    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+      <button 
+        (click)="onPageChange(currentPage - 1)" 
+        [disabled]="currentPage === 1" 
+        class="relative inline-flex items-center px-3 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+        Previous
+      </button>
+      
+      <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-blue-50 text-sm font-bold text-blue-600">
+        {{ currentPage }}
+      </span>
+
+      <button 
+        (click)="onPageChange(currentPage + 1)" 
+        [disabled]="(currentPage * pageSize) >= totalRecords"
+        class="relative inline-flex items-center px-3 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+        Next
+      </button>
+    </nav>
+  </div>
+</div>
+  <div *ngIf="!loading && users.length === 0"
+    class="flex flex-col items-center justify-center p-20 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 mt-4">
+    <p class="text-slate-400 font-bold italic">Cavalier Database: No users found.</p>
+  </div>
+</section>

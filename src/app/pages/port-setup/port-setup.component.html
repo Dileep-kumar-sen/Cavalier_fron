@@ -1,0 +1,73 @@
+<div class="p-3 md:p-6">
+  <div class="flex flex-row justify-between items-center mb-6 gap-2">
+    <div class="flex items-center gap-3">
+      <div class="bg-gray-100 p-2.5 rounded-xl hidden sm:flex text-[#654E51]">📦</div>
+      <div>
+        <h2 class="text-xl md:text-2xl font-bold text-gray-800">Port Setup</h2>
+        <p class="hidden md:block text-xs text-gray-500 mt-1 uppercase font-semibold">Manage Ports</p>
+      </div>
+    </div>
+    <button (click)="openModal()" *ngIf="CheckPermissionService.hasPermission(PermissionID,'Add');"
+      class="bg-[#654E51] text-white px-4 py-2 rounded-lg shadow-md">+ Add Port</button>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead class="bg-gray-50 border-b">
+          <tr>
+            <th class="px-6 py-3 text-xs font-bold uppercase">AirPort Name</th>
+            <th class="px-6 py-3 text-xs font-bold uppercase">AirPort Code</th>
+            <th class="px-6 py-3 text-xs font-bold uppercase">City</th>
+            <th class="px-6 py-3 text-xs font-bold uppercase">Country</th>
+            <th class="px-6 py-3 text-xs font-bold uppercase">Code / ISO</th>
+            <th class="px-6 py-3 text-xs font-bold uppercase">Pincode</th>
+            <th class="px-6 py-3 text-xs font-bold text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" *ngIf="CheckPermissionService.hasPermission(PermissionID,'View');">
+          <tr *ngFor="let port of allPorts" class="hover:bg-gray-50">
+            <td class="px-6 py-3 font-bold">{{ port.portName }}</td>
+            <td class="px-6 py-3">{{ port.portCode }}</td>
+            <td class="px-6 py-3">{{ port.cityName }}</td>
+            <td class="px-6 py-3">{{ port.countryName }}</td>
+            <td class="px-6 py-3">{{ port.countryCode }} / {{ port.isoCode }}</td>
+            <td class="px-6 py-3">{{ port.pinCode }}</td>
+            <td class="px-6 py-3 text-center">
+              <button (click)="editPort(port)" *ngIf="CheckPermissionService.hasPermission(PermissionID,'Edit');" class="text-blue-600 mr-2">Edit</button>
+              <button (click)="deletePort(port.id)" *ngIf="CheckPermissionService.hasPermission(PermissionID,'Delete');" class="text-red-600">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div *ngIf="isModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6">
+      <h3 class="font-bold text-lg mb-4">{{ isEditMode ? 'Update Port' : 'Create Port' }}</h3>
+      
+      <div class="space-y-3">
+        <input [(ngModel)]="newPort.portName" placeholder="Port Name" class="w-full border p-2 rounded" (input)="newPort.portName = newPort.portName.toUpperCase()">
+        <input [(ngModel)]="newPort.portCode" placeholder="Port Code" class="w-full border p-2 rounded">
+        
+        <ng-select [items]="countries" bindLabel="name" [(ngModel)]="selectedCountry" (change)="onCountryChange($event)" placeholder="Select Country" class="w-full"></ng-select>
+        
+        <div class="flex gap-2">
+            <input [(ngModel)]="newPort.countryCode" placeholder="Dial Code" class="w-full border p-2 rounded bg-gray-50">
+            <input [(ngModel)]="newPort.isoCode" placeholder="ISO Code" class="w-full border p-2 rounded bg-gray-50">
+        </div>
+        
+        <ng-select [items]="cities" [(ngModel)]="newPort.cityName" placeholder="Select City" class="w-full"></ng-select>
+        <input [(ngModel)]="newPort.pinCode" placeholder="Pin Code" type="number" class="w-full border p-2 rounded">
+      </div>
+
+      <div class="flex gap-2 mt-6">
+        <button (click)="closeModal()" class="flex-1 bg-gray-200 p-2 rounded">Cancel</button>
+        <button (click)="savePort()" class="flex-1 bg-[#654E51] text-white p-2 rounded">
+          {{ isEditMode ? 'Update' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
